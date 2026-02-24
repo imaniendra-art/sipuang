@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Kelola Periode - SIPUANG{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="mb-4 border-bottom pb-3">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <div class="d-flex align-items-center mb-1">
+                    <i class="bi bi-clock-history fs-2 me-3" style="color: #0d6efd; line-height: 1;"></i>
+                    <h3 class="fw-bold mb-0 text-dark">Pengaturan Periode</h3>
+                </div>
+                <p class="text-muted small mb-0">Manajemen buka-tutup tahun anggaran akademik STIMI YAPMI.</p>
+            </div>
+
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm px-3 shadow-sm fw-bold"
+                style="font-size: 0.75rem;">
+                <i class="bi bi-arrow-left me-1"></i> DASHBOARD
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header text-white py-3 border-0" style="background-color: #0d6efd;">
+                    <h6 class="mb-0 fw-bold" style="font-size: 0.8rem;"><i class="bi bi-plus-circle me-2"></i>BUAT
+                        PERIODE BARU</h6>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-uppercase text-muted" style="font-size: 0.65rem;">Nama
+                                Semester</label>
+                            <select name="nama" class="form-select small shadow-none">
+                                <option value="Ganjil">Semester Ganjil</option>
+                                <option value="Genap">Semester Genap</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-uppercase text-muted"
+                                style="font-size: 0.65rem;">Tahun Akademik</label>
+                            <input type="text" name="tahun" class="form-control shadow-none"
+                                placeholder="Contoh: 2025/2026" required>
+                        </div>
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn fw-bold py-2 shadow-sm text-white"
+                                style="background-color: #0d6efd; font-size: 0.85rem;">
+                                <i class="bi bi-check-lg me-1"></i> AKTIFKAN SEKARANG
+                            </button>
+                        </div>
+                        <div class="alert alert-info border-0 rounded-3 mt-4 mb-0"
+                            style="background-color: rgba(13, 110, 253, 0.05); color: #0d6efd; font-size: 0.75rem;">
+                            <i class="bi bi-info-circle-fill me-1"></i> Mengaktifkan periode baru akan mengarsipkan
+                            periode sebelumnya secara otomatis.
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold text-uppercase text-muted" style="letter-spacing: 1px; font-size: 0.75rem;">
+                        Riwayat Periode Anggaran</h6>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Periode & Tahun</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody style="font-size: 0.9rem;">
+                            {% for p in periodes %}
+                            <tr class="{% if p.is_aktif %}bg-primary bg-opacity-10{% endif %}"
+                                style="{% if p.is_aktif %}border-left: 4px solid #0d6efd;{% endif %}">
+                                <td class="ps-4">
+                                    <div class="fw-bold text-dark">{{ p.nama }}</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">Tahun Akademik {{ p.tahun }}
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    {% if p.is_aktif %}
+                                    <span class="badge text-white px-3 py-2 rounded-pill shadow-sm"
+                                        style="background-color: #0d6efd; font-size: 0.65rem;">
+                                        <i class="bi bi-play-circle-fill me-1"></i> SEDANG AKTIF
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-light text-muted border px-3 py-2 rounded-pill"
+                                        style="font-size: 0.65rem;">
+                                        <i class="bi bi-archive me-1"></i> TERARSIP
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if not p.is_aktif %}
+                                    <a href="{{ url_for('admin.set_aktif', id=p.id) }}"
+                                        class="btn btn-sm btn-outline-primary px-3 fw-bold rounded-3"
+                                        style="font-size: 0.7rem;"
+                                        onclick="return confirm('Beralih kembali ke periode ini?')">
+                                        <i class="bi bi-arrow-repeat me-1"></i> RE-AKTIFKAN
+                                    </a>
+                                    {% else %}
+                                    <span class="text-primary fw-bold small"><i class="bi bi-lock-fill me-1"></i>Sistem
+                                        Terkunci</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center py-5 text-muted">
+                                    <i class="bi bi-calendar-x d-block mb-2 fs-2 opacity-25"></i>
+                                    <span class="small">Belum ada data periode.</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table thead th {
+        background-color: #f8fafc;
+        color: #64748b;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.7rem;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid #0d6efd;
+        padding: 1rem 0.75rem;
+    }
+</style>
+{% endblock %}

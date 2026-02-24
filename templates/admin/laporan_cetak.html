@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cetak Laporan Realisasi - {{ nama_divisi }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <style>
+        /* Desain Layar Monitor (Preview) */
+        body {
+            background-color: #525659;
+            /* Warna gelap ala background PDF viewer */
+            font-family: 'Times New Roman', Times, serif;
+            /* Standar dokumen formal */
+        }
+
+        .a4-paper {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 20mm;
+            margin: 20px auto;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        /* Kop Surat */
+        .kop-surat {
+            border-bottom: 3px solid #000;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Garis tipis ganda di bawah kop */
+        .kop-surat::after {
+            content: "";
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            border-bottom: 1px solid #000;
+        }
+
+        .kop-surat h4 {
+            margin: 0;
+            font-weight: bold;
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .kop-surat h2 {
+            margin: 0;
+            font-weight: bold;
+            font-size: 22px;
+            text-transform: uppercase;
+            color: #000;
+        }
+
+        .kop-surat p {
+            margin: 0;
+            font-size: 12px;
+            font-style: italic;
+        }
+
+        /* Tabel Formal */
+        .table th,
+        .table td {
+            border-color: #000 !important;
+            padding: 8px 10px;
+            color: #000;
+        }
+
+        .table thead th {
+            background-color: #e9ecef !important;
+            -webkit-print-color-adjust: exact;
+            /* Memaksa printer nge-print warna abu-abu ini */
+            print-color-adjust: exact;
+        }
+
+        /* Area Tanda Tangan */
+        .ttd-container {
+            margin-top: 50px;
+            display: flex;
+            justify-content: space-between;
+            text-align: center;
+        }
+
+        .ttd-box {
+            width: 250px;
+        }
+
+        .ttd-box p {
+            margin-bottom: 90px;
+        }
+
+        /* Aturan Khusus Saat Printer Menyala */
+        @media print {
+            body {
+                background-color: white;
+                margin: 0;
+                padding: 0;
+            }
+
+            .a4-paper {
+                width: 100%;
+                min-height: auto;
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+
+            /* Hilangkan tombol saat dicetak */
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="text-center py-3 bg-dark no-print sticky-top shadow-sm">
+        <button onclick="window.print()" class="btn btn-light px-4 py-2 fw-bold shadow-sm rounded-pill">
+            <i class="bi bi-printer-fill me-2"></i> Cetak Dokumen / Simpan PDF
+        </button>
+        <button onclick="window.close()" class="btn btn-outline-light px-4 py-2 ms-2 rounded-pill">
+            Tutup Preview
+        </button>
+    </div>
+
+    <div class="a4-paper">
+
+        <div class="kop-surat">
+            <h4>Sekolah Tinggi Ilmu Manajemen (STIMI)</h4>
+            <h2>Yayasan Pendidikan Makassar Indonesia (YAPMI)</h2>
+            <p>Jl. Perintis Kemerdekaan Km. 9, Tamalanrea, Kota Makassar, Sulawesi Selatan</p>
+        </div>
+
+        <div class="text-center mb-4">
+            <h5 class="fw-bold text-uppercase" style="text-decoration: underline;">Laporan Realisasi Anggaran Unit</h5>
+            <table class="mx-auto text-start small mt-3" style="width: auto;">
+                <tr>
+                    <td style="width: 100px;">Unit / Divisi</td>
+                    <td>: <strong>{{ nama_divisi }}</strong></td>
+                </tr>
+                <tr>
+                    <td>Periode</td>
+                    <td>: <strong>{{ p_aktif.nama }} {{ p_aktif.tahun }}</strong></td>
+                </tr>
+            </table>
+        </div>
+
+        <table class="table table-bordered align-middle small mb-4">
+            <thead class="text-center text-uppercase align-middle">
+                <tr>
+                    <th style="width: 5%;">No</th>
+                    <th style="width: 15%;">Tgl Cair</th>
+                    <th style="width: 50%;">Perihal / Nama Kegiatan</th>
+                    <th style="width: 30%;">Nominal Realisasi (Rp)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in transaksi %}
+                <tr>
+                    <td class="text-center">{{ loop.index }}</td>
+                    <td class="text-center">{{ t.tgl_pengajuan.strftime('%d/%m/%Y') }}</td>
+                    <td>{{ t.judul }}</td>
+                    <td class="text-end fw-bold">{{ "{:,.0f}".format(t.nominal_disetujui) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center py-4 fst-italic">Belum ada realisasi pencairan dana.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="3" class="text-end text-uppercase pe-3 py-3">Total Realisasi Anggaran:</th>
+                    <th class="text-end fs-6 py-3">Rp {{ "{:,.0f}".format(total_realisasi) }}</th>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="ttd-container small">
+            <div class="ttd-box">
+                <p>Mengetahui/Menyetujui,<br><strong>Ketua Wk 2 Bid. Keuangan</strong></p>
+                <strong>( ............................................... )</strong>
+            </div>
+            <div class="ttd-box">
+                <p>Makassar, <span id="tgl_cetak"></span><br><strong>Admin Keuangan</strong></p>
+                <strong>( ............................................... )</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+        const d = new Date();
+        document.getElementById("tgl_cetak").innerHTML = d.getDate() + " " + months[d.getMonth()] + " " + d.getFullYear();
+    </script>
+</body>
+
+</html>

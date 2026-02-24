@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Kelola Pagu - SIPEANG{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div>
+            <h3 class="fw-bold mb-0"><i class="bi bi-wallet2 me-2 text-success"></i>Kelola Pagu Anggaran</h3>
+            <p class="text-muted small mb-0">Input dana pagu awal untuk periode aktif.</p>
+        </div>
+        <div>
+            <a href="{{ url_for('admin.dashboard') }}"
+                class="btn btn-outline-secondary btn-sm px-3 rounded-3 shadow-sm fw-bold">
+                <i class="bi bi-arrow-left me-1"></i> Kembali
+            </a>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-success text-white py-3 border-0">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-cash-coin me-2"></i>Form Input Pagu</h6>
+                </div>
+                <div class="card-body p-4">
+
+                    <div class="alert alert-success bg-opacity-10 border-success rounded-3 mb-4">
+                        <small class="fw-bold text-uppercase opacity-75 d-block mb-1">Periode Aktif:</small>
+                        <h5 class="fw-bold text-success mb-0">{{ p_aktif.nama }} {{ p_aktif.tahun }}</h5>
+                    </div>
+
+                    <form method="POST">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Total Pagu Dana (Rp)</label>
+                            <div class="input-group input-group-lg">
+                                <span
+                                    class="input-group-text fw-bold text-success border-end-0 rounded-start-3">Rp</span>
+                                <input type="number" name="nominal"
+                                    class="form-control fw-bold text-success rounded-end-3"
+                                    placeholder="Contoh: 150000000" required>
+                            </div>
+                            <div class="form-text small mt-2"><i class="bi bi-info-circle me-1"></i>Masukkan angka tanpa
+                                titik atau koma.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Keterangan / Sumber Dana</label>
+                            <textarea name="keterangan" class="form-control rounded-3" rows="3"
+                                placeholder="Contoh: Dana Yayasan Tahap I / Dana Hibah"></textarea>
+                        </div>
+
+                        <div class="d-grid mt-5">
+                            <button type="submit" class="btn btn-success fw-bold py-3 rounded-3 shadow">
+                                <i class="bi bi-save2 me-2"></i>SIMPAN PAGU ANGGARAN
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="text-center mt-4 text-muted small">
+                <p><i class="bi bi-shield-lock me-1"></i> Perubahan pagu akan langsung mempengaruhi grafik realisasi
+                    pada Dashboard.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Memastikan input focus tetap punya border success yang melengkung */
+    .form-control:focus {
+        box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.15);
+        border-color: #198754;
+    }
+
+    /* Style khusus textarea */
+    textarea.form-control {
+        resize: none;
+    }
+</style>
+{% endblock %}

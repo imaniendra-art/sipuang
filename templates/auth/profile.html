@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Profil Saya - SIPEANG{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-dark text-white py-3">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-person-lock me-2"></i>Pengaturan Keamanan</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <div class="h1 text-secondary"><i class="bi bi-person-circle"></i></div>
+                        <h5 class="fw-bold mb-0">{{ user.nama_lengkap }}</h5>
+                        <span class="badge bg-light text-dark border small text-uppercase">{{ user.role }} - {{
+                            user.divisi }}</span>
+                    </div>
+
+                    <hr>
+
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Password Lama</label>
+                            <input type="password" name="old_password" class="form-control"
+                                placeholder="Masukkan password saat ini" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Password Baru</label>
+                            <input type="password" name="new_password" class="form-control"
+                                placeholder="Minimal 6 karakter" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold">Konfirmasi Password Baru</label>
+                            <input type="password" name="confirm_password" class="form-control"
+                                placeholder="Ulangi password baru" required>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary fw-bold py-2 shadow-sm">
+                                <i class="bi bi-shield-check me-2"></i>Simpan Perubahan
+                            </button>
+                            <a href="javascript:history.back()" class="btn btn-light border small text-muted">Batal /
+                                Kembali</a>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer bg-light border-0 py-3 text-center">
+                    <small class="text-muted"><i class="bi bi-info-circle me-1"></i> Setelah ganti password, Anda akan
+                        otomatis logout untuk validasi ulang.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

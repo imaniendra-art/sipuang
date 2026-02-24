@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Ajukan Pencairan - SIPEANG{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row g-4">
+
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm sticky-top mb-3" style="top: 20px; border-radius: 15px;">
+
+                <div class="card-body bg-primary text-white text-center p-4" style="border-radius: 15px 15px 0 0;">
+                    <small class="text-uppercase fw-bold opacity-75 d-block mb-1">Sisa Anggaran Anda</small>
+                    <h3 class="fw-bold mb-0">Rp {{ "{:,.0f}".format(sisa_dana) }}</h3>
+                    <hr style="border-color: rgba(255,255,255,0.3) !important; margin: 15px 0;">
+                    <div class="d-flex justify-content-between small">
+                        <span class="opacity-75">Total Plafon:</span>
+                        <span class="fw-bold">Rp {{ "{:,.0f}".format(total_plafon) }}</span>
+                    </div>
+                </div>
+
+                <div class="card-header bg-dark text-white py-3 border-0">
+                    <h6 class="mb-0 fw-bold small text-uppercase"><i class="bi bi-list-check me-2"></i>Rincian Plafon
+                        Proker</h6>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <tbody>
+                            {% for pr in proker_acc %}
+                            <tr>
+                                <td class="ps-3 py-3">
+                                    <div class="fw-bold text-dark">{{ pr.nama_kegiatan }}</div>
+                                    <small class="text-primary fw-bold">Plafon: Rp {{
+                                        "{:,.0f}".format(pr.nominal_disetujui) }}</small>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td class="text-center py-4 text-muted fst-italic">Belum ada Proker di-ACC</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+                <div class="card-header bg-white py-3 border-bottom d-flex align-items-center">
+                    <i class="bi bi-pencil-square fs-4 text-primary me-2"></i>
+                    <div>
+                        <h5 class="mb-0 fw-bold text-dark">Form Pengajuan Dana Digital</h5>
+                        <small class="text-muted">Isi rincian kebutuhan dana sesuai rencana anggaran.</small>
+                    </div>
+                </div>
+                <div class="card-body p-4 text-dark">
+                    <form method="POST">
+                        <div class="row mb-4">
+                            <div class="col-md-8">
+                                <label class="form-label fw-bold small text-uppercase text-muted">Judul Kegiatan /
+                                    Perjalanan Dinas</label>
+                                <input type="text" name="judul" class="form-control form-control-lg bg-light"
+                                    placeholder="Contoh: Pembelian ATK / Perjalanan Dinas ke Makassar..." required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small text-uppercase text-muted">Kategori</label>
+                                <select name="jenis_pengajuan" class="form-select form-select-lg bg-light">
+                                    <option value="Proker">Sesuai Proker</option>
+                                    <option value="Insidentil">Insidentil (Mendadak)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3 d-flex justify-content-between align-items-center mt-5">
+                            <h6 class="fw-bold text-primary mb-0"><i class="bi bi-table me-2"></i>Rincian RAB (Digital)
+                            </h6>
+                            <button type="button" class="btn btn-sm btn-success rounded-pill px-3 shadow-sm fw-bold"
+                                onclick="tambahBaris()">
+                                <i class="bi bi-plus-circle me-1"></i> Tambah Item
+                            </button>
+                        </div>
+
+                        <div class="table-responsive mb-4 border rounded-3">
+                            <table class="table table-striped align-middle mb-0" id="tabelRab">
+                                <thead class="bg-light small fw-bold text-muted text-uppercase text-center">
+                                    <tr>
+                                        <th style="width: 40%;" class="ps-3 text-start">Nama Barang / Keperluan</th>
+                                        <th style="width: 15%;">Volume</th>
+                                        <th style="width: 15%;">Satuan</th>
+                                        <th style="width: 25%;">Harga Satuan (Rp)</th>
+                                        <th style="width: 5%;">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="ps-3"><input type="text" name="rab_item[]"
+                                                class="form-control form-control-sm"
+                                                placeholder="Makan Siang / Kertas HVS" required></td>
+                                        <td><input type="number" name="rab_jumlah[]"
+                                                class="form-control form-control-sm text-center" value="1" min="1"
+                                                onchange="hitungTotal()" required></td>
+                                        <td><input type="text" name="rab_satuan[]"
+                                                class="form-control form-control-sm text-center"
+                                                placeholder="Porsi / Rim" required></td>
+                                        <td><input type="number" name="rab_harga[]"
+                                                class="form-control form-control-sm text-end" placeholder="0" min="0"
+                                                onchange="hitungTotal()" required></td>
+                                        <td class="text-center"><button type="button"
+                                                class="btn btn-sm btn-light text-danger border"
+                                                onclick="hapusBaris(this)"><i class="bi bi-trash"></i></button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div
+                            class="alert alert-dark border-0 shadow-sm d-flex justify-content-between align-items-center rounded-3 p-4">
+                            <div>
+                                <h5 class="mb-1 fw-bold text-uppercase">Total Pengajuan:</h5>
+                                <small class="text-white-50">Pastikan total tidak melebihi sisa anggaran.</small>
+                            </div>
+                            <h2 class="mb-0 fw-bold text-warning" id="displayTotal">Rp 0</h2>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{{ url_for('user.dashboard') }}"
+                                class="btn btn-light px-4 border rounded-pill fw-bold">Batal / Kembali</a>
+                            <button type="submit" class="btn btn-primary px-5 fw-bold shadow rounded-pill">
+                                <i class="bi bi-send-fill me-2"></i>KIRIM PENGAJUAN
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function tambahBaris() {
+        let table = document.getElementById("tabelRab").getElementsByTagName('tbody')[0];
+        let row = table.insertRow();
+        row.innerHTML = `
+        <td class="ps-3"><input type="text" name="rab_item[]" class="form-control form-control-sm" placeholder="Nama item..." required></td>
+        <td><input type="number" name="rab_jumlah[]" class="form-control form-control-sm text-center" value="1" min="1" onchange="hitungTotal()" required></td>
+        <td><input type="text" name="rab_satuan[]" class="form-control form-control-sm text-center" placeholder="Satuan..." required></td>
+        <td><input type="number" name="rab_harga[]" class="form-control form-control-sm text-end" placeholder="0" min="0" onchange="hitungTotal()" required></td>
+        <td class="text-center"><button type="button" class="btn btn-sm btn-light text-danger border" onclick="hapusBaris(this)"><i class="bi bi-trash"></i></button></td>
+        `;
+    }
+
+    function hapusBaris(btn) {
+        let row = btn.parentNode.parentNode;
+        if (document.getElementById("tabelRab").rows.length > 2) {
+            row.parentNode.removeChild(row);
+            hitungTotal();
+        }
+    }
+
+    function hitungTotal() {
+        let hargas = document.getElementsByName('rab_harga[]');
+        let jumlahs = document.getElementsByName('rab_jumlah[]');
+        let total = 0;
+        for (let i = 0; i < hargas.length; i++) {
+            let h = hargas[i].value || 0;
+            let j = jumlahs[i].value || 0;
+            total += parseFloat(h) * parseFloat(j);
+        }
+        document.getElementById('displayTotal').innerText = "Rp " + total.toLocaleString('id-ID');
+
+        // Fitur peringatan warna (Bungkus dengan kutip agar kebal auto-formatter)
+        let sisaDana = Number("{{ sisa_dana }}");
+
+        let displayEl = document.getElementById('displayTotal');
+        if (total > sisaDana) {
+            displayEl.classList.remove('text-warning');
+            displayEl.classList.add('text-danger');
+        } else {
+            displayEl.classList.remove('text-danger');
+            displayEl.classList.add('text-warning');
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Rencana Anggaran - SIPEANG{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div>
+            <h3 class="fw-bold text-dark mb-0"><i class="bi bi-journal-text me-2 text-primary"></i>Perencanaan Kegiatan
+            </h3>
+            <p class="text-muted small mb-0">Susun rencana program kerja & anggaran untuk periode aktif.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-secondary btn-sm shadow-sm">
+                <i class="bi bi-arrow-left me-1"></i> Kembali ke Dashboard
+            </a>
+            <span class="badge bg-primary px-3 py-2 rounded-pill shadow-sm">
+                <i class="bi bi-calendar-check me-2"></i> {{ p_aktif.nama }} {{ p_aktif.tahun }}
+            </span>
+        </div>
+    </div>
+
+    {% if is_locked %}
+    <div class="alert alert-info border-start border-info border-5 shadow-sm mb-4" role="alert">
+        <div class="d-flex">
+            <div class="me-3">
+                <i class="bi bi-info-circle-fill h2 text-info"></i>
+            </div>
+            <div>
+                <h5 class="alert-heading fw-bold">Rencana Anggaran Telah Divalidasi!</h5>
+                <p class="mb-0">
+                    Anggaran yang disetujui (ACC) di bawah ini adalah <strong>Pagu Indikatif (Patokan Dasar)</strong>.
+                    Realisasi pencairan dana nantinya tetap dapat menyesuaikan dengan kondisi lapangan dan kebutuhan
+                    mendesak (Fleksibel), namun tetap mengacu pada persetujuan Pimpinan.
+                </p>
+                <hr>
+                <small class="fw-bold text-danger">
+                    <i class="bi bi-lock-fill me-1"></i> Mode Terkunci: Anda tidak dapat menambah atau mengubah proker
+                    lagi agar fokus pada pelaksanaan.
+                </small>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm border-start border-secondary border-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase small fw-bold text-muted mb-1">Total Usulan (Rencana Awal)</h6>
+                            <h3 class="fw-bold text-dark mb-0">Rp {{ "{:,.0f}".format(total_estimasi) }}</h3>
+                        </div>
+                        <div class="h1 text-muted opacity-25"><i class="bi bi-calculator"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm border-start border-success border-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase small fw-bold text-muted mb-1">Total Disetujui (Pagu Efektif)</h6>
+                            <h3 class="fw-bold text-success mb-0">Rp {{ "{:,.0f}".format(total_acc) }}</h3>
+                        </div>
+                        <div class="h1 text-success opacity-25"><i class="bi bi-check-circle-fill"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        {% if not is_locked %}
+        <div class="col-md-4 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-primary text-white py-3 border-0">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-plus-circle me-2"></i>Input Kegiatan Baru</h6>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Nama Kegiatan</label>
+                            <input type="text" name="nama_kegiatan" class="form-control"
+                                placeholder="Contoh: Seminar Nasional" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Deskripsi / Tujuan</label>
+                            <textarea name="deskripsi" class="form-control" rows="3"
+                                placeholder="Jelaskan output kegiatan ini..." required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Estimasi Biaya (Rp)</label>
+                            <div class="input-group">
+                                <span class="input-group-text fw-bold">Rp</span>
+                                <input type="number" name="estimasi_biaya" class="form-control" placeholder="0"
+                                    required>
+                            </div>
+                            <div class="form-text">Masukkan angka murni tanpa titik.</div>
+                        </div>
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary fw-bold shadow-sm">
+                                <i class="bi bi-save me-1"></i> Simpan ke Rencana
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="{% if is_locked %}col-md-12{% else %}col-md-8{% endif %}">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold text-secondary">Daftar Rencana Kegiatan</h6>
+                    {% if is_locked %}
+                    <span class="badge bg-danger"><i class="bi bi-lock-fill me-1"></i> READ ONLY</span>
+                    {% else %}
+                    <span class="badge bg-success">DRAFT MODE</span>
+                    {% endif %}
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light small fw-bold text-uppercase text-muted">
+                            <tr>
+                                <th class="ps-4">No</th>
+                                <th>Kegiatan</th>
+                                <th>Deskripsi</th>
+                                <th>Usulan (Awal)</th>
+                                <th>Disetujui (Admin)</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in proker %}
+                            <tr>
+                                <td class="ps-4 text-muted small">{{ loop.index }}</td>
+                                <td>
+                                    <div class="fw-bold text-dark">{{ p.nama_kegiatan }}</div>
+                                </td>
+                                <td>
+                                    <div class="text-muted small text-truncate" style="max-width: 200px;">
+                                        {{ p.deskripsi }}
+                                    </div>
+                                    {% if p.catatan_admin %}
+                                    <div class="mt-1 small text-danger fst-italic border-start border-danger ps-2">
+                                        Note: {{ p.catatan_admin }}
+                                    </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="text-secondary fw-bold">Rp {{ "{:,.0f}".format(p.estimasi_biaya)
+                                        }}</span>
+                                </td>
+                                <td>
+                                    {% if p.status == 'Disetujui' %}
+                                    <span class="text-success fw-bold fs-5">Rp {{ "{:,.0f}".format(p.nominal_disetujui)
+                                        }}</span>
+                                    {% elif p.status == 'Ditolak' %}
+                                    <span class="text-danger text-decoration-line-through">Rp 0</span>
+                                    {% else %}
+                                    <span class="text-muted small">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if p.status == 'Pending' %}
+                                    <span
+                                        class="badge bg-warning text-dark border border-warning px-3 rounded-pill">MENUNGGU</span>
+                                    {% elif p.status == 'Disetujui' %}
+                                    <span
+                                        class="badge bg-success bg-opacity-10 text-success border border-success px-3 rounded-pill">DISETUJUI</span>
+                                    {% else %}
+                                    <span
+                                        class="badge bg-danger bg-opacity-10 text-danger border border-danger px-3 rounded-pill">DITOLAK</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if not is_locked %}
+                                    <a href="{{ url_for('user.hapus_proker', id=p.id) }}"
+                                        class="btn btn-sm btn-outline-danger border-0"
+                                        onclick="return confirm('Hapus rencana ini?')">
+                                        <i class="bi bi-trash3-fill"></i>
+                                    </a>
+                                    {% else %}
+                                    <span class="text-muted small"><i class="bi bi-lock-fill"></i></span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-muted">
+                                    <i class="bi bi-clipboard-x h1 d-block mb-3 opacity-25"></i>
+                                    Belum ada rencana kegiatan yang diinput.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

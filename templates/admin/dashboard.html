@@ -1,0 +1,378 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Keuangan - SIPUANG STIMI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3" style="font-weight: 400;">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0 text-dark text-uppercase" style="letter-spacing: -1px; font-weight: 700;">Dashboard Keuangan
+            </h2>
+            <p class="text-muted mb-0 small">Monitoring Realisasi Anggaran STIMI YAPMI</p>
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+            <a href="{{ url_for('admin.laporan') }}"
+                class="btn btn-success text-white px-3 py-2 shadow-sm small text-decoration-none">
+                <i class="bi bi-file-earmark-spreadsheet-fill me-2"></i>Laporan Keuangan
+            </a>
+            <div class="bg-primary text-white px-3 py-2 shadow-sm small rounded-3">
+                <i class="bi bi-calendar-check me-2"></i> PERIODE: {{ p_aktif.nama }} {{ p_aktif.tahun }}
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm text-white h-100 position-relative overflow-hidden"
+                style="background-color: #0d6efd !important;">
+                <div class="card-body p-4">
+                    <h6 class="text-uppercase small text-white opacity-75">Sisa Saldo Pagu</h6>
+                    <h2 class="mb-0 text-white">Rp {{ "{:,.0f}".format(sisa_saldo) }}</h2>
+                    <hr style="border-color: rgba(255,255,255,0.3) !important; opacity: 1;">
+                    <small>Total Pagu: Rp {{ "{:,.0f}".format(total_pagu) }}</small>
+                    <i class="bi bi-safe2 position-absolute end-0 bottom-0 me-3 mb-2 text-white opacity-25"
+                        style="font-size: 70px;"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm text-white h-100 position-relative overflow-hidden"
+                style="background-color: #198754 !important;">
+                <div class="card-body p-4">
+                    <h6 class="text-uppercase small text-white opacity-75">Total Realisasi (Cair)</h6>
+                    <h2 class="mb-0 text-white">Rp {{ "{:,.0f}".format(total_cair) }}</h2>
+                    <hr style="border-color: rgba(255,255,255,0.3) !important; opacity: 1;">
+                    <small>Dana tersalurkan ke Unit</small>
+                    <i class="bi bi-cash-coin position-absolute end-0 bottom-0 me-3 mb-2 text-white opacity-25"
+                        style="font-size: 70px;"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm text-white h-100 position-relative overflow-hidden"
+                style="background-color: #6f42c1 !important;">
+                <div class="card-body p-4">
+                    <h6 class="text-uppercase small text-white opacity-75">Komitmen Anggaran (Proker)</h6>
+                    <h2 class="mb-0 text-white">Rp {{ "{:,.0f}".format(total_rencana) }}</h2>
+                    <hr style="border-color: rgba(255,255,255,0.3) !important; opacity: 1;">
+                    <small>{{ proker_pending }} Proker menunggu validasi</small>
+                    <i class="bi bi-receipt-cutoff position-absolute end-0 bottom-0 me-3 mb-2 text-white opacity-25"
+                        style="font-size: 70px;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4 text-center">
+        {% set navs = [
+        {'u': 'admin.kelola_periode', 'i': 'bi-clock-history', 'c': '#0d6efd', 'l': 'Periode'},
+        {'u': 'admin.kelola_anggaran', 'i': 'bi-wallet2', 'c': '#198754', 'l': 'Input Pagu'},
+        {'u': 'admin.kelola_proker', 'i': 'bi-calculator', 'c': '#6f42c1', 'l': 'Validasi Proker'},
+        {'u': 'admin.daftar_pengajuan', 'i': 'bi-cash-stack', 'c': '#f39c12', 'l': 'Daftar Pengajuan'},
+        {'u': 'admin.kelola_divisi', 'i': 'bi-building', 'c': '#0dcaf0', 'l': 'Data Unit'},
+        {'u': 'admin.kelola_user', 'i': 'bi-person-badge', 'c': '#d9534f', 'l': 'Pengguna'}
+        ] %}
+        {% for m in navs %}
+        <div class="col-md-2 col-4">
+            <a href="{{ url_for(m.u) }}"
+                class="card border-0 shadow-sm py-3 text-decoration-none h-100 bg-white btn-nav">
+                <i class="bi {{ m.i }} h4" style="color: {{ m.c }};"></i>
+                <div class="small text-dark mt-1" style="font-size: 0.75rem;">{{ m.l }}</div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100 bg-white">
+                <div class="card-header bg-white py-3 border-0 text-dark fw-bold">
+                    <i class="bi bi-bar-chart-line-fill me-2 text-primary"></i>Statistik Realisasi vs Rencana
+                </div>
+                <div class="card-body" style="min-height: 300px;">
+                    <canvas id="chartUtama"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100 border-top border-warning border-4 bg-white">
+                <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+                    <span class="fw-bold text-dark small text-uppercase">Antrean Baru (Pending Admin)</span>
+                    <a href="{{ url_for('admin.daftar_pengajuan') }}"
+                        class="btn btn-sm btn-light border small text-dark">Lihat Semua</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <tbody class="text-dark">
+                            {% for p in antrean_cair %}
+                            <tr>
+                                <td class="ps-3">
+                                    <div class="fw-bold">{{ p.pemohon.divisi }}</div>
+                                    <small class="text-muted">{{ p.judul|truncate(25) }}</small>
+                                </td>
+                                <td class="text-end fw-bold">Rp{{ "{:,.0f}".format(p.nominal_diajukan) }}</td>
+                                <td class="text-center">
+                                    <span class="badge bg-warning text-dark" style="font-size: 0.6rem;">PENDING</span>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center py-5 text-muted">Tidak ada antrean.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm border-start border-info border-4 mb-4 bg-white">
+        <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center text-info">
+            <span class="fw-bold"><i class="bi bi-send-check-fill me-2"></i>Menunggu Ketua (Verified)</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small text-dark">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">Unit</th>
+                        <th>Kegiatan</th>
+                        <th class="text-center">Jenis</th>
+                        <th class="text-end">Rekomendasi Admin</th>
+                        <th class="text-center">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in verified_cair %}
+                    <tr>
+                        <td class="ps-4 fw-bold">{{ v.pemohon.divisi }}</td>
+                        <td>{{ v.judul }}</td>
+                        <td class="text-center"><span
+                                class="badge bg-info bg-opacity-10 text-info border border-info small">{{
+                                v.jenis_pengajuan|upper }}</span></td>
+                        <td class="text-end fw-bold">Rp {{ "{:,.0f}".format(v.nominal_disetujui) }}</td>
+                        <td class="text-center"><span class="badge bg-info px-3 rounded-pill">VERIFIED</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm border-start border-success border-4 mb-4 bg-white">
+        <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center text-success">
+            <span class="fw-bold"><i class="bi bi-check-circle-fill me-2"></i>Siap Cair (Telah Disetujui Ketua)</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small text-dark">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">Unit</th>
+                        <th>Kegiatan</th>
+                        <th class="text-end">Nominal Cair</th>
+                        <th class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in list_acc %}
+                    <tr>
+                        <td class="ps-4 fw-bold text-primary">{{ r.pemohon.divisi }}</td>
+                        <td>{{ r.judul }}</td>
+                        <td class="text-end fw-bold text-success">Rp {{ "{:,.0f}".format(r.nominal_disetujui) }}</td>
+                        <td class="text-center">
+                            <a href="{{ url_for('admin.daftar_pengajuan') }}"
+                                class="btn btn-success btn-sm px-3 fw-bold shadow-sm">CAIRKAN</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm border-start border-dark border-4 mb-4 bg-white">
+        <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center text-dark">
+            <span class="fw-bold"><i class="bi bi-patch-check-fill me-2"></i>Monitoring Progres & LPJ Unit</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small text-dark">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">Tgl Cair</th>
+                        <th>Unit & Kegiatan</th>
+                        <th class="text-end">Nominal</th>
+                        <th class="text-center">Status LPJ</th>
+                        <th class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in riwayat_cair %}
+                    <tr>
+                        <td class="ps-4 text-muted small">{{ s.tgl_pengajuan.strftime('%d/%m/%Y') }}</td>
+                        <td>
+                            <div class="fw-bold">{{ s.pemohon.divisi }}</div><small>{{ s.judul }}</small>
+                        </td>
+                        <td class="text-end fw-bold">Rp{{ "{:,.0f}".format(s.nominal_disetujui) }}</td>
+                        <td class="text-center">
+                            {% if not s.foto_barang %}
+                            <span
+                                class="badge bg-primary bg-opacity-10 text-primary border border-primary px-3 rounded-pill">PROGRES
+                                BELANJA</span>
+                            {% else %}
+                            <span class="badge bg-dark text-white px-3 rounded-pill">LENGKAP (ARSIP)</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-outline-dark rounded-3 fw-bold" data-bs-toggle="modal"
+                                data-bs-target="#lpjAdminModal{{ s.id }}">LIHAT SEMUA</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% for s in riwayat_cair %}
+        <div class="modal fade" id="lpjAdminModal{{ s.id }}" tabindex="-1">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content border-0 shadow rounded-4">
+                    <div class="modal-header border-0 pb-0 px-4 pt-4">
+                        <h6 class="fw-bold text-uppercase text-dark">Arsip Transaksi: {{ s.judul }}</h6>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4 text-dark">
+                        <p class="small fw-bold text-muted border-bottom pb-2">RINCIAN RAB DIGITAL</p>
+                        <div class="table-responsive mb-4">
+                            <table class="table table-sm table-bordered small text-center mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="ps-2 text-start">Item</th>
+                                        <th>Vol</th>
+                                        <th>Satuan</th>
+                                        <th>Harga</th>
+                                        <th class="pe-2 text-end">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in s.rincian_rab %}
+                                    <tr>
+                                        <td class="ps-2 text-start">{{ item.nama_item }}</td>
+                                        <td>{{ item.jumlah|int }}</td>
+                                        <td>{{ item.satuan }}</td>
+                                        <td>Rp{{ "{:,.0f}".format(item.harga_satuan) }}</td>
+                                        <td class="pe-2 text-end fw-bold">Rp{{ "{:,.0f}".format(item.total_harga) }}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="row g-3 text-center">
+
+                            <div class="col-md-4 border-end small">
+                                <small class="fw-bold text-muted d-block mb-2">TRANSFER ADMIN</small>
+                                {% if s.bukti_transfer_admin %}
+                                {% if '.pdf' in s.bukti_transfer_admin.lower() %}
+                                <div class="p-3 bg-light rounded border border-danger d-flex flex-column align-items-center justify-content-center"
+                                    style="height: 120px;">
+                                    <i class="bi bi-file-earmark-pdf-fill text-danger fs-1 mb-2"></i>
+                                    <a href="{{ url_for('static', filename='uploads/' ~ s.bukti_transfer_admin) }}"
+                                        target="_blank" class="btn btn-sm btn-danger rounded-pill shadow-sm">Buka
+                                        PDF</a>
+                                </div>
+                                {% else %}
+                                <a href="{{ url_for('static', filename='uploads/' ~ s.bukti_transfer_admin) }}"
+                                    target="_blank">
+                                    <img src="{{ url_for('static', filename='uploads/' ~ s.bukti_transfer_admin) }}"
+                                        class="img-fluid rounded border shadow-sm"
+                                        style="height: 120px; width: 100%; object-fit: cover;">
+                                </a>
+                                {% endif %}
+                                {% else %}
+                                <div class="py-4 bg-light rounded border border-dashed text-muted d-flex align-items-center justify-content-center"
+                                    style="height: 120px;">TUNAI / OFFLINE</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-4 border-end small">
+                                <small class="fw-bold text-muted d-block mb-2">NOTA DARI UNIT</small>
+                                {% if s.bukti_bayar %}
+                                {% if '.pdf' in s.bukti_bayar.lower() %}
+                                <div class="p-3 bg-light rounded border border-danger d-flex flex-column align-items-center justify-content-center"
+                                    style="height: 120px;">
+                                    <i class="bi bi-file-earmark-pdf-fill text-danger fs-1 mb-2"></i>
+                                    <a href="{{ url_for('static', filename='uploads/' ~ s.bukti_bayar) }}"
+                                        target="_blank" class="btn btn-sm btn-danger rounded-pill shadow-sm">Buka
+                                        PDF</a>
+                                </div>
+                                {% else %}
+                                <a href="{{ url_for('static', filename='uploads/' ~ s.bukti_bayar) }}" target="_blank">
+                                    <img src="{{ url_for('static', filename='uploads/' ~ s.bukti_bayar) }}"
+                                        class="img-fluid rounded border shadow-sm"
+                                        style="height: 120px; width: 100%; object-fit: cover;">
+                                </a>
+                                {% endif %}
+                                {% else %}
+                                <div class="py-4 bg-light rounded border border-dashed text-muted d-flex align-items-center justify-content-center"
+                                    style="height: 120px;">BELUM ADA</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-4 small">
+                                <small class="fw-bold text-muted d-block mb-2">FOTO KEGIATAN/BARANG</small>
+                                {% if s.foto_barang %}
+                                {% if '.pdf' in s.foto_barang.lower() %}
+                                <div class="p-3 bg-light rounded border border-danger d-flex flex-column align-items-center justify-content-center"
+                                    style="height: 120px;">
+                                    <i class="bi bi-file-earmark-pdf-fill text-danger fs-1 mb-2"></i>
+                                    <a href="{{ url_for('static', filename='uploads/' ~ s.foto_barang) }}"
+                                        target="_blank" class="btn btn-sm btn-danger rounded-pill shadow-sm">Buka
+                                        PDF</a>
+                                </div>
+                                {% else %}
+                                <a href="{{ url_for('static', filename='uploads/' ~ s.foto_barang) }}" target="_blank">
+                                    <img src="{{ url_for('static', filename='uploads/' ~ s.foto_barang) }}"
+                                        class="img-fluid rounded border shadow-sm"
+                                        style="height: 120px; width: 100%; object-fit: cover;">
+                                </a>
+                                {% endif %}
+                                {% else %}
+                                <div class="py-4 bg-light rounded border border-dashed text-muted d-flex align-items-center justify-content-center"
+                                    style="height: 120px;">BELUM ADA</div>
+                                {% endif %}
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    new Chart(document.getElementById('chartUtama'), {
+        type: 'bar',
+        data: {
+            labels: {{ chart_labels| safe }},
+        datasets: [
+        { label: 'Realisasi (Cair)', data: {{ data_cair| safe }}, backgroundColor: '#198754', borderRadius: 4 },
+        { label: 'Rencana (Proker)', data: {{ data_proker| safe }}, backgroundColor: '#6f42c1', borderRadius: 4 }
+    ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+    });
+</script>
+<style>
+    .btn-nav:hover {
+        transform: translateY(-3px);
+        transition: 0.2s;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1) !important;
+    }
+</style>
+{% endblock %}

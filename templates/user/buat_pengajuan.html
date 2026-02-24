@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-4 border-bottom">
+    <h2 class="fw-bold text-primary"><i class="bi bi-pencil-square me-2"></i>Form Pengajuan Anggaran</h2>
+    <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-secondary btn-sm px-3 shadow-sm">
+        <i class="bi bi-house-door me-1"></i> Dashboard
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="alert alert-info border-0 small">
+                    <i class="bi bi-info-circle-fill me-2"></i> Pengajuan ini akan otomatis masuk ke periode: <strong>{{
+                        p_aktif.nama }} {{ p_aktif.tahun }}</strong>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Judul Kegiatan / Perihal</label>
+                        <input type="text" name="judul" class="form-control form-control-lg"
+                            placeholder="Contoh: Pengadaan Alat Tulis Kantor BAAK" required>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Estimasi Nominal (Rp)</label>
+                            <input type="number" name="nominal" class="form-control form-control-lg"
+                                placeholder="Contoh: 5000000" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Lampiran Berkas (PDF/Img)</label>
+                            <input type="file" name="lampiran" class="form-control form-control-lg">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Rincian / Deskripsi Keperluan</label>
+                        <textarea name="deskripsi" class="form-control" rows="4"
+                            placeholder="Jelaskan secara singkat rincian penggunaannya..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow-sm">
+                        <i class="bi bi-send-fill me-2"></i> Kirim Pengajuan Sekarang
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

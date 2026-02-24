@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Detail Verifikasi #{{ p.id }} - SIPUANG{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 text-dark">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div>
+            <h4 class="fw-bold mb-0">Verifikasi Berkas <span class="text-warning">#{{ p.id }}</span></h4>
+            <p class="text-muted small mb-0">Pastikan rincian RAB sesuai sebelum direkomendasikan ke Ketua.</p>
+        </div>
+        <a href="{{ url_for('admin.daftar_pengajuan') }}" class="btn btn-outline-secondary px-4 rounded-pill fw-bold">
+            <i class="bi bi-arrow-left me-2"></i>Kembali
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm mb-4 rounded-4">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0 text-uppercase"><i
+                            class="bi bi-info-square-fill text-primary me-2"></i>Informasi Pengajuan</h6>
+                    {% if p.jenis_pengajuan == 'Insidentil' %}
+                    <span class="badge bg-danger">INSIDENTIL</span>
+                    {% else %}
+                    <span class="badge bg-primary">PROKER</span>
+                    {% endif %}
+                </div>
+                <div class="card-body p-4">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.7rem;">Unit
+                                Pemohon:</small>
+                            <span class="fw-bold fs-5">{{ p.pemohon.divisi }}</span>
+                        </div>
+                        <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                            <small class="text-muted d-block text-uppercase fw-bold"
+                                style="font-size: 0.7rem;">Tanggal:</small>
+                            <span class="fw-bold">{{ p.tgl_pengajuan.strftime('%d %B %Y') }}</span>
+                        </div>
+                    </div>
+                    <div class="mb-0">
+                        <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.7rem;">Perihal
+                            Kegiatan:</small>
+                        <p class="fw-semibold text-dark">{{ p.judul }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h6 class="fw-bold mb-0 text-uppercase"><i class="bi bi-table text-success me-2"></i>Rincian RAB
+                        Digital</h6>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light small text-muted text-uppercase">
+                            <tr>
+                                <th class="ps-4 py-3">Nama Barang / Item</th>
+                                <th class="text-center py-3">Vol</th>
+                                <th class="text-center py-3">Satuan</th>
+                                <th class="text-end pe-4 py-3">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in p.rincian_rab %}
+                            <tr>
+                                <td class="ps-4 fw-semibold">{{ item.nama_item }}</td>
+                                <td class="text-center">{{ item.jumlah|int }}</td>
+                                <td class="text-center">{{ item.satuan }}</td>
+                                <td class="text-end pe-4">Rp {{ "{:,.0f}".format(item.total_harga) }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">Tidak ada rincian digital.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="bg-light">
+                            <tr>
+                                <td colspan="3" class="ps-4 py-3 fw-bold text-muted">TOTAL RAB DIAJUKAN</td>
+                                <td class="text-end pe-4 py-3 fw-bold text-primary fs-5">Rp {{
+                                    "{:,.0f}".format(p.nominal_diajukan) }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-lg rounded-4"
+                style="background-color: #fff9f0; border-top: 5px solid #f39c12 !important;">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4 text-dark text-uppercase border-bottom pb-3"><i
+                            class="bi bi-pencil-square text-warning me-2"></i>Form Keputusan Admin</h5>
+
+                    <form action="{{ url_for('admin.verifikasi_pengajuan', id=p.id) }}" method="POST">
+
+                        <div class="mb-4">
+                            <label class="fw-bold text-dark small mb-2 text-uppercase">Nominal Rekomendasi (Rp)</label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text bg-white fw-bold">Rp</span>
+                                <input type="number" name="nominal_disetujui"
+                                    class="form-control fw-bold text-success fs-4" value="{{ p.nominal_diajukan|int }}"
+                                    required>
+                            </div>
+                            <div class="form-text text-muted small mt-1">Ubah nominal jika ada penyesuaian harga dari
+                                RAB di samping.</div>
+                        </div>
+
+                        <div class="mb-4 p-3 bg-white rounded-3 border">
+                            <label class="fw-bold text-primary small mb-2 text-uppercase"><i
+                                    class="bi bi-person-badge-fill me-1"></i>Catatan Internal (Untuk Ketua)</label>
+                            <textarea name="catatan_admin" class="form-control border-0 bg-light" rows="3"
+                                placeholder="Sampaikan alasan persetujuan atau pemotongan harga kepada Ketua..."></textarea>
+                        </div>
+
+                        <div class="mb-5 p-3 bg-white rounded-3 border">
+                            <label class="fw-bold text-danger small mb-2 text-uppercase"><i
+                                    class="bi bi-megaphone-fill me-1"></i>Pesan Untuk User (Tampil di Unit)</label>
+                            <textarea name="catatan_untuk_user" class="form-control border-0 bg-light" rows="3"
+                                placeholder="Misal: Harga kertas saya kurangi karena harga pasar turun..."></textarea>
+                        </div>
+
+                        <div class="d-flex gap-3">
+                            <button type="submit" name="aksi" value="Rejected"
+                                class="btn btn-outline-danger px-4 py-3 fw-bold rounded-pill w-100">
+                                TOLAK BERKAS
+                            </button>
+                            <button type="submit" name="aksi" value="Verified"
+                                class="btn px-4 py-3 fw-bold text-white shadow rounded-pill w-100"
+                                style="background-color: #f39c12;">
+                                KIRIM KE KETUA <i class="bi bi-send-fill ms-1"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

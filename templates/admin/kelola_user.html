@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}Kelola User - SIPEANG{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div>
+            <h3 class="fw-bold mb-0"><i class="bi bi-person-badge-fill me-2 text-danger"></i>Data Pengguna</h3>
+            <p class="text-muted small mb-0">Manajemen akun Login untuk Admin, Ketua, dan Unit Kerja.</p>
+        </div>
+        <div>
+            <a href="{{ url_for('admin.dashboard') }}"
+                class="btn btn-outline-secondary btn-sm px-3 rounded-3 shadow-sm fw-bold">
+                <i class="bi bi-arrow-left me-1"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-danger text-white py-3 border-0">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-person-plus-fill me-2"></i>Registrasi User Baru</h6>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-uppercase opacity-75">Nama Lengkap</label>
+                            <input type="text" name="nama" class="form-control rounded-3"
+                                placeholder="Nama Pemilik Akun" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-uppercase opacity-75">Username (Login)</label>
+                            <input type="text" name="username" class="form-control rounded-3" placeholder="Tanpa spasi"
+                                required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-uppercase opacity-75">Password Awal</label>
+                            <input type="password" name="password" class="form-control rounded-3" required>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase opacity-75">Role / Peran</label>
+                                <select name="role" class="form-select rounded-3" id="roleSelect"
+                                    onchange="toggleDivisi()">
+                                    <option value="user">User (Unit)</option>
+                                    <option value="admin">Admin</option>
+                                    <option value="ketua">Ketua</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase opacity-75">Unit / Divisi</label>
+                                <select name="divisi" class="form-select rounded-3" id="divisiSelect">
+                                    <option value="">- Pilih -</option>
+                                    {% for d in divisi_list %}
+                                    <option value="{{ d.nama }}">{{ d.nama }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-danger fw-bold py-2 rounded-3 shadow-sm">
+                                <i class="bi bi-save me-1"></i> SIMPAN USER
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header bg-transparent py-3 border-0">
+                    <h6 class="mb-0 fw-bold text-muted text-uppercase small" style="letter-spacing: 1px;">Daftar Akun
+                        Terdaftar</h6>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="bg-light fw-bold text-uppercase">
+                            <tr>
+                                <th class="ps-4">Nama & Username</th>
+                                <th>Role</th>
+                                <th>Unit / Divisi</th>
+                                <th class="text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in users %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-bold fs-6">{{ u.nama_lengkap }}</div>
+                                    <span class="text-muted">@{{ u.username }}</span>
+                                </td>
+                                <td>
+                                    {% if u.role == 'admin' %}
+                                    <span class="badge bg-dark rounded-pill px-3">ADMIN</span>
+                                    {% elif u.role == 'ketua' %}
+                                    <span class="badge bg-primary rounded-pill px-3">PIMPINAN</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary rounded-pill px-3 opacity-75">USER UNIT</span>
+                                    {% endif %}
+                                </td>
+                                <td><span class="fw-bold opacity-75">{{ u.divisi or '-' }}</span></td>
+                                <td class="text-center">
+                                    <div class="btn-group shadow-sm rounded-3 overflow-hidden">
+                                        <button class="btn btn-sm btn-outline-warning px-3 border-0"
+                                            data-bs-toggle="modal" data-bs-target="#resetModal{{ u.id }}"
+                                            title="Reset Password">
+                                            <i class="bi bi-key-fill"></i>
+                                        </button>
+
+                                        {% if u.username != 'admin' %}
+                                        <a href="{{ url_for('admin.hapus_user', id=u.id) }}"
+                                            class="btn btn-sm btn-outline-danger px-3 border-0"
+                                            onclick="return confirm('Hapus user {{ u.nama_lengkap }}?')">
+                                            <i class="bi bi-trash3-fill"></i>
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <div class="modal fade" id="resetModal{{ u.id }}" tabindex="-1">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content border-0 shadow-lg rounded-4">
+                                        <div class="modal-header bg-warning text-dark border-0 rounded-top-4 py-3">
+                                            <h6 class="modal-title fw-bold text-uppercase small">Reset Password: {{
+                                                u.username }}</h6>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <form action="{{ url_for('admin.reset_password', id=u.id) }}" method="POST">
+                                            <div class="modal-body p-4">
+                                                <p class="text-muted small mb-3">Masukkan password baru untuk akun ini
+                                                    secara manual.</p>
+                                                <div class="mb-3">
+                                                    <label
+                                                        class="form-label fw-bold small text-uppercase opacity-75">Password
+                                                        Baru</label>
+                                                    <input type="text" name="new_password"
+                                                        class="form-control rounded-3 fw-bold"
+                                                        placeholder="Ketik password baru..." required>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer border-0 p-3 d-flex gap-2">
+                                                <button type="button"
+                                                    class="btn btn-light fw-bold rounded-3 flex-grow-1"
+                                                    data-bs-dismiss="modal">Batal</button>
+                                                <button type="submit"
+                                                    class="btn btn-warning fw-bold rounded-3 flex-grow-1 shadow-sm">SIMPAN
+                                                    PASSWORD</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleDivisi() {
+        var role = document.getElementById("roleSelect").value;
+        var divSelect = document.getElementById("divisiSelect");
+        if (role === 'user') {
+            divSelect.disabled = false;
+            divSelect.required = true;
+            divSelect.classList.add("border-primary");
+        } else {
+            divSelect.value = "";
+            divSelect.disabled = true;
+            divSelect.required = false;
+            divSelect.classList.remove("border-primary");
+        }
+    }
+    // Jalankan saat load pertama kali
+    document.addEventListener("DOMContentLoaded", function () {
+        toggleDivisi();
+    });
+</script>
+
+<style>
+    /* Styling khusus Lux Rounded */
+    .table th {
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+        font-weight: 700;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.1);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Rekapitulasi Laporan - SIPEANG{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div>
+            <h3 class="fw-bold mb-0">
+                <i class="bi bi-file-earmark-bar-graph me-2 text-success"></i>Rekapitulasi Anggaran
+            </h3>
+            <p class="text-muted small mb-0"> Ringkasan penggunaan dana per Unit Kerja periode <span
+                    class="fw-bold text-info-custom">{{ p_aktif.nama }} {{ p_aktif.tahun }}</span></p>
+        </div>
+        <div>
+            <a href="{{ url_for('admin.dashboard') }}"
+                class="btn btn-outline-secondary btn-sm px-3 rounded-3 shadow-sm fw-bold">
+                <i class="bi bi-arrow-left me-1"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-header bg-transparent py-3 border-0">
+            <h6 class="fw-bold mb-0 text-muted text-uppercase small" style="letter-spacing: 1px;">Daftar Realisasi Unit
+                Kerja</h6>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light small fw-bold text-uppercase">
+                    <tr>
+                        <th class="ps-4" style="width: 80px;">No</th>
+                        <th>Unit Kerja</th>
+                        <th class="text-end">Pagu (ACC Proker)</th>
+                        <th class="text-end">Realisasi (Cair)</th>
+                        <th class="text-end">Sisa Saldo</th>
+                        <th class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in rekap %}
+                    <tr>
+                        <td class="ps-4 text-muted small">#{{ loop.index }}</td>
+                        <td>
+                            <div class="fw-bold fs-6">{{ r.divisi }}</div>
+                        </td>
+                        <td class="text-end fw-bold">
+                            <span class="opacity-75">Rp {{ "{:,.0f}".format(r.pagu) }}</span>
+                        </td>
+                        <td class="text-end text-success fw-bold">
+                            Rp {{ "{:,.0f}".format(r.realisasi) }}
+                        </td>
+                        <td class="text-end text-danger fw-bold">
+                            Rp {{ "{:,.0f}".format(r.sisa) }}
+                        </td>
+                        <td class="text-center">
+                            <a href="{{ url_for('admin.laporan_unit', nama_divisi=r.divisi) }}"
+                                class="btn btn-sm btn-primary px-4 rounded-3 shadow-sm fw-bold">
+                                <i class="bi bi-search me-1"></i> Detail
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted small">
+                            <i class="bi bi-clipboard-x display-4 d-block mb-3 opacity-25"></i>
+                            Belum ada data anggaran yang divalidasi atau dicairkan untuk periode ini.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <div class="alert alert-info bg-opacity-10 border-info rounded-3 shadow-sm">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-info-circle-fill me-3 fs-4 text-info"></i>
+                <div class="small">
+                    <strong>Catatan:</strong> Pagu Anggaran diambil dari total Program Kerja yang telah berstatus
+                    <b>"Disetujui"</b> oleh Admin, sedangkan Realisasi adalah total pengajuan yang sudah
+                    <b>"Approved"</b> (Cair).
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Styling khusus Lux Rounded */
+    .table th {
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+        font-weight: 700;
+    }
+
+    /* Efek hover baris agar lebih elegan */
+    .table-hover tbody tr:hover {
+        background-color: rgba(25, 135, 84, 0.02);
+    }
+
+    /* Tombol detail transisi */
+    .btn-primary {
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+    }
+</style>
+{% endblock %}

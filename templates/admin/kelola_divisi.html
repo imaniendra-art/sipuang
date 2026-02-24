@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Kelola Unit/Divisi - SIPEANG{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div>
+            <h3 class="fw-bold mb-0"><i class="bi bi-building me-2 text-info"></i>Data Unit Kerja</h3>
+            <p class="text-muted small mb-0">Tambah atau hapus daftar unit (divisi) di kampus.</p>
+        </div>
+        <div>
+            <a href="{{ url_for('admin.dashboard') }}"
+                class="btn btn-outline-secondary btn-sm px-3 rounded-3 shadow-sm fw-bold">
+                <i class="bi bi-arrow-left me-1"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-info text-white py-3 border-0">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-plus-lg me-2"></i>Tambah Unit Baru</h6>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-uppercase opacity-75">Nama Unit / Divisi</label>
+                            <input type="text" name="nama_divisi" class="form-control rounded-3"
+                                placeholder="Contoh: BEM, Kemahasiswaan..." required>
+                        </div>
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-info text-white fw-bold py-2 rounded-3 shadow-sm">
+                                <i class="bi bi-save me-1"></i> SIMPAN UNIT
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header bg-transparent py-3 border-0">
+                    <h6 class="mb-0 fw-bold text-muted text-uppercase small" style="letter-spacing: 1px;">Daftar Unit
+                        Terdaftar</h6>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light small fw-bold text-uppercase">
+                            <tr>
+                                <th class="ps-4" style="width: 80px;">No</th>
+                                <th>Nama Unit / Divisi</th>
+                                <th class="text-center" style="width: 150px;">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in divisi %}
+                            <tr>
+                                <td class="ps-4 text-muted small">#{{ loop.index }}</td>
+                                <td>
+                                    <div class="fw-bold fs-6">{{ d.nama }}</div>
+                                </td>
+                                <td class="text-center">
+                                    <a href="{{ url_for('admin.hapus_divisi', id=d.id) }}"
+                                        class="btn btn-sm btn-outline-danger border-0 rounded-3 px-3"
+                                        onclick="return confirm('Hapus unit {{ d.nama }}? User di unit ini mungkin akan error.')">
+                                        <i class="bi bi-trash3-fill me-1"></i> Hapus
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center py-5 text-muted small">
+                                    <i class="bi bi-building-exclamation display-4 d-block mb-3 opacity-25"></i>
+                                    Belum ada unit kerja yang terdaftar.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Styling khusus Lux Rounded */
+    .table th {
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+        font-weight: 700;
+    }
+
+    .form-control:focus {
+        border-color: #0dcaf0;
+        box-shadow: 0 0 0 0.25rem rgba(13, 202, 240, 0.1);
+    }
+
+    /* Efek hover lembut pada baris tabel */
+    .table-hover tbody tr:hover {
+        background-color: rgba(13, 202, 240, 0.02);
+    }
+</style>
+{% endblock %}

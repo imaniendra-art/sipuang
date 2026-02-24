@@ -1,0 +1,382 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard User - SIPEANG{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 text-dark">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-0">Halo, {{ session['nama'] }}</h2>
+            <p class="text-muted small">Panel Kendali Unit Kerja STIMI YAPMI</p>
+        </div>
+        <div class="bg-primary text-white px-3 py-2 rounded-pill shadow-sm small fw-bold"
+            style="background-color: #0d6efd !important;">
+            <i class="bi bi-calendar-check me-2"></i> {{ p_aktif.nama }} {{ p_aktif.tahun }}
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 p-3 text-white position-relative overflow-hidden"
+                style="background-color: #0d6efd; border-radius: 15px;">
+                <small class="text-uppercase fw-bold opacity-75">Rencana Proker</small>
+                <h3 class="fw-bold mb-0 mt-1">Rp {{ "{:,.0f}".format(total_estimasi) }}</h3>
+                <i class="bi bi-journal-bookmark position-absolute end-0 bottom-0 me-3 mb-n1 opacity-25"
+                    style="font-size: 3rem;"></i>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 p-3 text-white position-relative overflow-hidden"
+                style="background-color: #343a40; border-radius: 15px;">
+                <small class="text-uppercase fw-bold opacity-75">Total Diajukan</small>
+                <h3 class="fw-bold mb-0 mt-1">Rp {{ "{:,.0f}".format(total_diajukan) }}</h3>
+                <i class="bi bi-send position-absolute end-0 bottom-0 me-3 mb-n1 opacity-25"
+                    style="font-size: 3rem;"></i>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 p-3 text-dark position-relative overflow-hidden"
+                style="background-color: #ffc107; border-radius: 15px;">
+                <small class="text-uppercase fw-bold opacity-75">Menunggu Proses</small>
+                <h3 class="fw-bold mb-0 mt-1">Rp {{ "{:,.0f}".format(sisa_menunggu) }}</h3>
+                <i class="bi bi-hourglass-split position-absolute end-0 bottom-0 me-3 mb-n1 opacity-25"
+                    style="font-size: 3rem;"></i>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 p-3 text-white position-relative overflow-hidden"
+                style="background-color: #198754; border-radius: 15px;">
+                <small class="text-uppercase fw-bold opacity-75">Dana Cair (ACC)</small>
+                <h3 class="fw-bold mb-0 mt-1">Rp {{ "{:,.0f}".format(total_cair) }}</h3>
+                <i class="bi bi-wallet2 position-absolute end-0 bottom-0 me-3 mb-n1 opacity-25"
+                    style="font-size: 3rem;"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <a href="{{ url_for('user.proker') }}"
+                class="card border-0 shadow-sm p-4 text-center text-decoration-none hover-light h-100 bg-white">
+                <i class="bi bi-journal-plus h1 text-primary"></i>
+                <h5 class="fw-bold text-dark mt-2">Kelola Rencana (Proker)</h5>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <a href="{{ url_for('user.tambah_pengajuan') }}"
+                class="card border-0 shadow-sm p-4 text-center text-decoration-none hover-light h-100 bg-white">
+                <i class="bi bi-cash-stack h1 text-success"></i>
+                <h5 class="fw-bold text-dark mt-2">Ajukan Pencairan Dana</h5>
+            </a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm bg-white">
+        <div class="card-header bg-white py-3 border-0 fw-bold d-flex align-items-center">
+            <i class="bi bi-clock-history me-2 text-muted"></i>Riwayat Pengajuan & Progres LPJ
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+                <thead class="bg-light text-muted text-uppercase">
+                    <tr>
+                        <th class="ps-4">Tanggal</th>
+                        <th>Kegiatan & Info</th>
+                        <th class="text-end">Nominal ACC</th>
+                        <th class="text-center">Bukti Transfer</th>
+                        <th class="text-center">Status Berkas</th>
+                        <th class="text-center">Aksi (LPJ)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in pengajuan %}
+                    <tr>
+                        <td class="ps-4 text-muted">{{ p.tgl_pengajuan.strftime('%d/%m/%Y') }}</td>
+                        <td>
+                            <div class="fw-bold text-dark">{{ p.judul }}</div>
+                            <button class="btn btn-xs btn-outline-primary mt-1 rounded-pill" data-bs-toggle="modal"
+                                data-bs-target="#pesanModal{{ p.id }}" style="font-size: 0.65rem; padding: 2px 8px;">
+                                <i class="bi bi-envelope-paper-fill me-1"></i>Lihat Pesan & RAB
+                            </button>
+                        </td>
+                        <td class="text-end fw-bold text-success">Rp {{ "{:,.0f}".format(p.nominal_disetujui) }}</td>
+
+                        <td class="text-center">
+                            {% if p.status in ['Completed', 'Approved'] %}
+                            {% if p.bukti_transfer_admin %}
+                            <a href="{{ url_for('static', filename='uploads/' ~ p.bukti_transfer_admin) }}"
+                                target="_blank" class="btn btn-sm btn-outline-success p-1 shadow-sm"
+                                title="Lihat Struk Transfer">
+                                {% if '.pdf' in p.bukti_transfer_admin.lower() %}
+                                <i class="bi bi-file-pdf-fill me-1 text-danger"></i>Cek PDF
+                                {% else %}
+                                <i class="bi bi-receipt-cutoff me-1"></i>Struk
+                                {% endif %}
+                            </a>
+                            {% else %}
+                            <span class="badge bg-light text-muted border px-2 py-1"><i
+                                    class="bi bi-cash-stack me-1"></i>TUNAI</span>
+                            {% endif %}
+                            {% else %}
+                            <span class="text-muted opacity-50 small">-</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-center">
+                            {% if p.status == 'Pending' %}<span
+                                class="badge bg-warning text-dark px-3 rounded-pill">ANTREAN ADMIN</span>
+                            {% elif p.status == 'Verified' %}<span class="badge bg-info text-white px-3 rounded-pill">DI
+                                MEJA KETUA</span>
+                            {% elif p.status == 'Approved' %}<span
+                                class="badge bg-success text-white px-3 rounded-pill shadow-sm">DANA SIAP CAIR</span>
+                            {% elif p.status == 'Completed' %}
+                            {% if not p.foto_barang %}<span
+                                class="badge bg-primary text-white px-3 rounded-pill shadow-sm">PROGRES BELANJA</span>
+                            {% else %}<span class="badge bg-dark text-white px-3 rounded-pill">SELESAI (ARSIP)</span>{%
+                            endif %}
+                            {% elif p.status == 'Rejected' %}<span
+                                class="badge bg-danger text-white px-3 rounded-pill">DITOLAK</span>{% endif %}
+                        </td>
+
+                        <td class="text-center">
+                            {% if p.status == 'Approved' %}
+                            <button class="btn btn-sm btn-outline-success fw-bold rounded-3" data-bs-toggle="modal"
+                                data-bs-target="#confirmModal{{ p.id }}">Konfirmasi Terima</button>
+                            {% elif p.status == 'Completed' %}
+                            {% if not p.foto_barang %}
+                            <button class="btn btn-sm btn-primary fw-bold rounded-3 shadow-sm blink-soft"
+                                data-bs-toggle="modal" data-bs-target="#uploadLpjModal{{ p.id }}"><i
+                                    class="bi bi-upload me-1"></i>Setor LPJ</button>
+                            {% else %}
+                            <button class="btn btn-sm btn-outline-info fw-bold rounded-3" data-bs-toggle="modal"
+                                data-bs-target="#viewLpjModal{{ p.id }}"><i class="bi bi-eye me-1"></i>Lihat
+                                LPJ</button>
+                            {% endif %}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% for p in pengajuan %}
+
+<div class="modal fade" id="pesanModal{{ p.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 text-dark">
+            <div class="modal-header border-0 pb-0 px-4 pt-4">
+                <h6 class="fw-bold mb-0 text-uppercase"><i class="bi bi-info-circle-fill text-primary me-2"></i>Detail &
+                    Pesan Pimpinan</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                {% if p.catatan_untuk_user %}
+                <div class="alert alert-secondary border-0 border-start border-4 border-secondary shadow-sm mb-3">
+                    <small class="fw-bold text-secondary text-uppercase d-block mb-1"><i
+                            class="bi bi-person-workspace me-1"></i>Pesan Admin Keuangan:</small>
+                    <span class="fst-italic">"{{ p.catatan_untuk_user }}"</span>
+                </div>
+                {% endif %}
+                {% if p.catatan_ketua %}
+                <div class="alert alert-warning border-0 border-start border-4 border-warning shadow-sm mb-4">
+                    <small class="fw-bold text-warning text-uppercase d-block mb-1"><i
+                            class="bi bi-star-fill me-1"></i>Arahan Wk 2 / Ketua:</small>
+                    <span class="fst-italic">"{{ p.catatan_ketua }}"</span>
+                </div>
+                {% endif %}
+                {% if not p.catatan_untuk_user and not p.catatan_ketua %}
+                <div class="alert alert-light border text-center text-muted mb-4 small">Tidak ada pesan khusus dari
+                    Admin maupun Pimpinan untuk pengajuan ini.</div>
+                {% endif %}
+
+                <h6 class="fw-bold small text-muted text-uppercase mb-2">Rincian RAB Anda:</h6>
+                <div class="table-responsive border rounded-3">
+                    <table class="table table-sm table-striped mb-0 text-center small">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-3 text-start">Nama Item</th>
+                                <th>Vol</th>
+                                <th>Satuan</th>
+                                <th>Harga</th>
+                                <th class="pe-3 text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in p.rincian_rab %}
+                            <tr>
+                                <td class="ps-3 text-start">{{ item.nama_item }}</td>
+                                <td>{{ item.jumlah|int }}</td>
+                                <td>{{ item.satuan }}</td>
+                                <td>Rp {{ "{:,.0f}".format(item.harga_satuan) }}</td>
+                                <td class="pe-3 text-end fw-bold">Rp {{ "{:,.0f}".format(item.total_harga) }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="py-3 text-muted">Tidak ada rincian RAB digital.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="bg-light">
+                            <tr>
+                                <td colspan="4" class="text-end fw-bold text-muted py-2">DIAJUKAN:</td>
+                                <td class="text-end pe-3 fw-bold text-secondary py-2">Rp {{
+                                    "{:,.0f}".format(p.nominal_diajukan) }}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="4" class="text-end fw-bold text-dark py-2 border-top-0">DISETUJUI/ACC:</td>
+                                <td class="text-end pe-3 fw-bold text-success fs-6 py-2 border-top-0">Rp {{
+                                    "{:,.0f}".format(p.nominal_disetujui) }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="confirmModal{{ p.id }}" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4">
+            <div class="modal-body p-4 text-center text-dark"><i class="bi bi-wallet2 text-success display-1 mb-3"></i>
+                <h5 class="fw-bold">Konfirmasi Penerimaan Dana</h5>
+                <p class="text-muted small">Sudah terima uang senilai <strong class="text-dark">Rp {{
+                        "{:,.0f}".format(p.nominal_disetujui) }}</strong>?</p>
+                <form action="{{ url_for('user.konfirmasi_cair', id=p.id) }}" method="POST">
+                    <div class="d-flex gap-2 justify-content-center mt-4"><button type="button"
+                            class="btn btn-light border rounded-3 px-4" data-bs-dismiss="modal">Batal</button><button
+                            type="submit" class="btn btn-success rounded-3 px-4 fw-bold">Ya, Sudah Terima</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="uploadLpjModal{{ p.id }}" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4 text-dark">
+            <div class="modal-header bg-primary text-white border-0">
+                <h6 class="fw-bold mb-0">UPLOAD BUKTI LPJ</h6><button type="button" class="btn-close btn-close-white"
+                    data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form action="{{ url_for('user.upload_lpj', id=p.id) }}" method="POST" enctype="multipart/form-data">
+                    <div class="mb-3"><label class="small fw-bold mb-1">1. NOTA BELANJA (PDF/JPG)</label><input
+                            type="file" name="bukti_bayar" class="form-control" required></div>
+                    <div class="mb-4"><label class="small fw-bold mb-1">2. FOTO BARANG (PDF/JPG)</label><input
+                            type="file" name="foto_barang" class="form-control" required></div><button type="submit"
+                        class="btn btn-primary w-100 fw-bold rounded-pill shadow-sm">SIMPAN & SELESAIKAN</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="viewLpjModal{{ p.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4 text-dark">
+            <div class="modal-header border-0 pb-0">
+                <h6 class="fw-bold text-uppercase">Arsip Bukti Transaksi</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-3 text-center">
+
+                    <div class="col-md-4 border-end">
+                        <small class="fw-bold text-muted d-block mb-2">TRANSFER (ADMIN)</small>
+                        {% if p.bukti_transfer_admin %}
+                        {% if '.pdf' in p.bukti_transfer_admin.lower() %}
+                        <div class="p-3 bg-light rounded border border-danger d-flex flex-column align-items-center justify-content-center"
+                            style="height: 150px;">
+                            <i class="bi bi-file-earmark-pdf-fill text-danger fs-1 mb-2"></i>
+                            <a href="{{ url_for('static', filename='uploads/' ~ p.bukti_transfer_admin) }}"
+                                target="_blank" class="btn btn-sm btn-danger rounded-pill shadow-sm">Buka PDF</a>
+                        </div>
+                        {% else %}
+                        <a href="{{ url_for('static', filename='uploads/' ~ p.bukti_transfer_admin) }}" target="_blank">
+                            <img src="{{ url_for('static', filename='uploads/' ~ p.bukti_transfer_admin) }}"
+                                class="img-fluid rounded border shadow-sm"
+                                style="height: 150px; width: 100%; object-fit: cover;">
+                        </a>
+                        {% endif %}
+                        {% else %}
+                        <div class="py-5 bg-light rounded border border-dashed small text-muted d-flex align-items-center justify-content-center"
+                            style="height: 150px;">DITERIMA TUNAI</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-4 border-end">
+                        <small class="fw-bold text-muted d-block mb-2">NOTA BELANJA</small>
+                        {% if p.bukti_bayar %}
+                        {% if '.pdf' in p.bukti_bayar.lower() %}
+                        <div class="p-3 bg-light rounded border border-danger d-flex flex-column align-items-center justify-content-center"
+                            style="height: 150px;">
+                            <i class="bi bi-file-earmark-pdf-fill text-danger fs-1 mb-2"></i>
+                            <a href="{{ url_for('static', filename='uploads/' ~ p.bukti_bayar) }}" target="_blank"
+                                class="btn btn-sm btn-danger rounded-pill shadow-sm">Buka PDF</a>
+                        </div>
+                        {% else %}
+                        <a href="{{ url_for('static', filename='uploads/' ~ p.bukti_bayar) }}" target="_blank">
+                            <img src="{{ url_for('static', filename='uploads/' ~ p.bukti_bayar) }}"
+                                class="img-fluid rounded border shadow-sm"
+                                style="height: 150px; width: 100%; object-fit: cover;">
+                        </a>
+                        {% endif %}
+                        {% else %}
+                        <div class="py-5 bg-light rounded border border-dashed small text-muted d-flex align-items-center justify-content-center"
+                            style="height: 150px;">BELUM UPLOAD</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-4">
+                        <small class="fw-bold text-muted d-block mb-2">FOTO BARANG</small>
+                        {% if p.foto_barang %}
+                        {% if '.pdf' in p.foto_barang.lower() %}
+                        <div class="p-3 bg-light rounded border border-danger d-flex flex-column align-items-center justify-content-center"
+                            style="height: 150px;">
+                            <i class="bi bi-file-earmark-pdf-fill text-danger fs-1 mb-2"></i>
+                            <a href="{{ url_for('static', filename='uploads/' ~ p.foto_barang) }}" target="_blank"
+                                class="btn btn-sm btn-danger rounded-pill shadow-sm">Buka PDF</a>
+                        </div>
+                        {% else %}
+                        <a href="{{ url_for('static', filename='uploads/' ~ p.foto_barang) }}" target="_blank">
+                            <img src="{{ url_for('static', filename='uploads/' ~ p.foto_barang) }}"
+                                class="img-fluid rounded border shadow-sm"
+                                style="height: 150px; width: 100%; object-fit: cover;">
+                        </a>
+                        {% endif %}
+                        {% else %}
+                        <div class="py-5 bg-light rounded border border-dashed small text-muted d-flex align-items-center justify-content-center"
+                            style="height: 150px;">BELUM UPLOAD</div>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<style>
+    .hover-light:hover {
+        background-color: #f8f9fa !important;
+        transform: translateY(-2px);
+        transition: 0.2s;
+    }
+
+    .blink-soft {
+        animation: blinker 2s linear infinite;
+    }
+
+    @keyframes blinker {
+        50% {
+            opacity: 0.3;
+        }
+    }
+</style>
+{% endblock %}

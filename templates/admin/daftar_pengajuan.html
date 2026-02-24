@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Verifikasi Pengajuan Dana - SIPUANG{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="mb-4 border-bottom pb-3">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <div class="d-flex align-items-center mb-1">
+                    <i class="bi bi-cash-stack fs-2 me-3" style="color: #f39c12; line-height: 1;"></i>
+                    <h3 class="fw-bold mb-0 text-dark">Verifikasi & Pencairan</h3>
+                </div>
+                <p class="text-muted small mb-0">Kelola verifikasi berkas unit dan proses pencairan dana yang disetujui
+                    Ketua.</p>
+            </div>
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm px-3 shadow-sm fw-bold">
+                <i class="bi bi-arrow-left me-1"></i> KEMBALI
+            </a>
+        </div>
+    </div>
+
+    {% set grouped_antrean = antrean|groupby('pemohon.divisi') %}
+
+    {% if antrean|length == 0 %}
+    <div class="card border-0 shadow-sm rounded-4 py-5 text-center">
+        <div class="card-body">
+            <i class="bi bi-clipboard-check display-1 text-muted opacity-25 mb-3"></i>
+            <h5 class="fw-bold text-muted">Tidak ada berkas aktif</h5>
+            <p class="small text-muted mb-0">Semua pengajuan unit kerja sudah selesai diproses.</p>
+        </div>
+    </div>
+    {% else %}
+
+    {% for divisi, items in grouped_antrean %}
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+        <div class="card-header py-3 border-0 d-flex justify-content-between align-items-center"
+            style="background-color: #fff9f0; border-left: 5px solid #f39c12;">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-building-fill me-2" style="color: #d35400;"></i>
+                <h6 class="mb-0 fw-bold text-uppercase text-dark" style="letter-spacing: 0.5px;">
+                    UNIT: {{ divisi }}
+                </h6>
+            </div>
+            <span class="badge rounded-pill px-3" style="background-color: #f39c12; color: white; font-size: 0.7rem;">
+                {{ items|length }} Berkas
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4" width="80">ID</th>
+                        <th style="width: 40%;">Perihal Kegiatan</th>
+                        <th class="text-end">Nominal</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody style="font-size: 0.9rem;">
+                    {% for a in items %}
+                    <tr>
+                        <td class="ps-4 text-muted" style="font-size: 0.8rem;">#{{ a.id }}</td>
+                        <td>
+                            <div class="fw-semibold text-dark">{{ a.judul }}</div>
+                            <div class="text-muted mb-2" style="font-size: 0.75rem;">
+                                <i class="bi bi-calendar3 me-1"></i>{{ a.tgl_pengajuan.strftime('%d/%m/%Y') }}
+                                <span class="badge bg-light text-dark border ms-2" style="font-size: 0.6rem;">{{
+                                    a.jenis_pengajuan|upper }}</span>
+                            </div>
+
+                            {% if a.catatan_ketua_untuk_admin and a.status == 'Approved' %}
+                            <div class="p-1 rounded-3 border-start border-3 border-primary bg-light position-relative">
+                                <span class="text-dark small fst-italic ms-1"><i
+                                        class="bi bi-info-circle-fill text-primary me-1"></i>Ada instruksi Ketua.</span>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if a.status == 'Approved' or a.status == 'Completed' %}
+                            <small class="d-block text-muted text-uppercase" style="font-size: 0.65rem;">ACC
+                                Ketua:</small>
+                            <span class="fw-bold text-success">Rp {{ "{:,.0f}".format(a.nominal_disetujui) }}</span>
+                            {% else %}
+                            <small class="d-block text-muted text-uppercase"
+                                style="font-size: 0.65rem;">Pengajuan:</small>
+                            <span class="fw-bold text-secondary">Rp {{ "{:,.0f}".format(a.nominal_diajukan) }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if a.status == 'Pending' %}
+                            <span class="badge text-dark rounded-pill px-3 py-2"
+                                style="background-color: #ffc107; font-size: 0.65rem;">ANTREAN</span>
+                            {% elif a.status == 'Verified' %}
+                            <span class="badge bg-info text-white rounded-pill px-3 py-2" style="font-size: 0.65rem;">DI
+                                KETUA</span>
+                            {% elif a.status == 'Approved' %}
+                            <span class="badge bg-success text-white rounded-pill px-3 py-2"
+                                style="font-size: 0.65rem;">SIAP CAIR</span>
+                            {% elif a.status == 'Completed' %}
+                            <span class="badge bg-dark text-white rounded-pill px-3 py-2"
+                                style="font-size: 0.65rem;">SELESAI</span>
+                            {% else %}
+                            <span class="badge bg-danger text-white rounded-pill px-3 py-2"
+                                style="font-size: 0.65rem;">DITOLAK</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if a.status == 'Pending' %}
+                            <a href="{{ url_for('admin.verifikasi_detail', id=a.id) }}"
+                                class="btn btn-sm px-3 fw-bold text-white shadow-sm"
+                                style="background-color: #f39c12; border: none; font-size: 0.75rem;">
+                                BUKA & VERIFIKASI
+                            </a>
+
+                            {% elif a.status == 'Approved' %}
+                            <button class="btn btn-sm btn-success px-3 fw-bold shadow-sm" style="font-size: 0.75rem;"
+                                data-bs-toggle="modal" data-bs-target="#modalCair{{ a.id }}">
+                                <i class="bi bi-upload me-1"></i> CAIRKAN
+                            </button>
+
+                            {% elif a.status == 'Completed' %}
+                            <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                            {% else %}
+                            <i class="bi bi-dash-lg text-muted"></i>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    <div class="modal fade" id="modalCair{{ a.id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content border-0 shadow-lg rounded-4">
+                                <form action="{{ url_for('admin.pencairan_dana', id=a.id) }}" method="POST"
+                                    enctype="multipart/form-data">
+                                    <div class="modal-header border-0 pb-0 px-4 pt-4 bg-success text-white rounded-top-4"
+                                        style="--bs-bg-opacity: .9;">
+                                        <h6 class="fw-bold mb-0"><i class="bi bi-wallet2 me-2"></i>PROSES PENCAIRAN DANA
+                                        </h6>
+                                        <button type="button" class="btn-close btn-close-white"
+                                            data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body p-4">
+
+                                        {% if a.catatan_ketua_untuk_admin %}
+                                        <div class="alert border-0 d-flex align-items-start shadow-sm mb-4"
+                                            style="background-color: #e0f2fe; border-left: 4px solid #0284c7 !important;">
+                                            <i class="bi bi-lock-fill text-primary me-2 mt-1 fs-5"></i>
+                                            <div>
+                                                <div class="fw-bold text-uppercase small text-primary">Instruksi Khusus
+                                                    Ketua:</div>
+                                                <div class="fst-italic small text-dark">"{{ a.catatan_ketua_untuk_admin
+                                                    }}"</div>
+                                            </div>
+                                        </div>
+                                        {% endif %}
+
+                                        <div class="text-center mb-4">
+                                            <small class="text-muted text-uppercase fw-bold">Nominal yang harus
+                                                ditransfer ke {{ a.pemohon.divisi }}</small>
+                                            <h2 class="fw-bold text-success my-2">Rp {{
+                                                "{:,.0f}".format(a.nominal_disetujui) }}</h2>
+                                            <small class="text-muted">{{ a.judul }}</small>
+                                        </div>
+
+                                        <div class="mb-3 p-3 bg-light rounded-3 border">
+                                            <label class="form-label small fw-bold text-uppercase text-dark mb-2">
+                                                <i class="bi bi-cloud-upload-fill text-success me-1"></i> Upload Bukti
+                                                Transfer
+                                            </label>
+                                            <input type="file" name="bukti_bayar" class="form-control bg-white"
+                                                required>
+                                            <div class="form-text small mt-2">Wajib mengunggah bukti transfer
+                                                (JPG/PNG/PDF).</div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer border-0 p-4 pt-0">
+                                        <button type="button" class="btn btn-light rounded-pill px-4 fw-bold"
+                                            data-bs-dismiss="modal">Batal</button>
+                                        <button type="submit"
+                                            class="btn btn-success rounded-pill px-4 fw-bold shadow-sm">
+                                            <i class="bi bi-send-check-fill me-2"></i>SELESAIKAN TRANSFER
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+</div>
+
+<style>
+    .table thead th {
+        background-color: #f8fafc;
+        color: #64748b;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.7rem;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid #f39c12;
+        padding: 1rem 0.75rem;
+    }
+</style>
+{% endblock %}
